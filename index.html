@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WELCOME TO DEPARTMENT OF COMPUTER SCIENCE NDCS2</title>
+  <link rel="stylesheet" href="style.css?v=20261201-ndcs2-pro" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <!-- TOP BRAND HEADER -->
+  <header class="portal-header">
+    <div class="brand-box">
+      <div class="brand-logo" aria-hidden="true">
+        <img
+          src="logo.jpg"
+          alt="Umaru Ali Shinkafi Polytechnic Sokoto Logo"
+          class="school-logo-img"
+          onerror="if(!this.dataset.f1){this.dataset.f1='1';this.src='1795691175230.jpg';}else if(!this.dataset.f2){this.dataset.f2='1';this.src='Assets/1795691175230.jpg';}else{this.style.display='none';this.nextElementSibling.style.display='flex';}"
+        />
+        <span class="logo-fallback" style="display:none;">CS</span>
+      </div>
+      <div class="brand-text">
+        <h1>NDCS2 Portal</h1>
+        <p>Umaru Ali Shinkafi Polytechnic Sokoto • Dept. of Computer Science</p>
+      </div>
+    </div>
+    <div class="portal-pill">
+      <span class="status-dot"></span>
+      <span>STUDENT PORTAL</span>
+    </div>
+  </header>
+
+  <!-- OPTIONAL CONNECTION NOTICE -->
+  <div id="connectionNotice" class="connection-notice" hidden>
+    <span id="connectionNoticeText">Portal status notice.</span>
+    <button type="button" id="closeConnectionNotice" class="notice-close" aria-label="Close">✕</button>
+  </div>
+
+  <!-- MAIN CONTAINER -->
+  <main class="container">
+    <!-- WELCOME SCREEN (SHOWN FIRST WITH SCHOOL LOGO, TITLE & NEXT BUTTON) -->
+    <section id="deptWelcomeBanner" class="dept-welcome-banner" aria-label="Department Welcome Banner">
+      <div class="dept-welcome-top">
+        <div class="hero-logo-frame">
+          <img
+            src="logo.jpg"
+            alt="Umaru Ali Shinkafi Polytechnic Sokoto"
+            class="hero-school-logo"
+            onerror="if(!this.dataset.f1){this.dataset.f1='1';this.src='1795691175230.jpg';}else if(!this.dataset.f2){this.dataset.f2='1';this.src='Assets/logo.jpg';}else{this.parentElement.style.display='none';}"
+          />
+        </div>
+        <span class="dept-eyebrow">UMARU ALI SHINKAFI POLYTECHNIC SOKOTO</span>
+        <h2 class="dept-welcome-title">WELCOME TO DEPARTMENT OF COMPUTER SCIENCE NDCS2</h2>
+        <p class="dept-welcome-sub">
+          Official NDCS2 Academic Learning Portal for Lecture Notes, PDFs, Courses, and Departmental Notices.
+        </p>
+        <div class="hero-actions">
+          <button type="button" id="welcomeNextBtn" class="hero-next-button">
+            Next &rarr;
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- AUTH PAGE (LOGIN & SIGN UP)                -->
+    <!-- ========================================== -->
+    <section id="authPage" class="auth-wrapper auth-merged-shell" hidden>
+      <div class="auth-card auth-merged-card">
+        <div class="auth-topbar">
+          <button type="button" id="authBackToWelcomeBtn" class="ghost-back-btn">&larr; Welcome</button>
+        </div>
+
+        <div class="auth-avatar-badge" aria-hidden="true">
+          <img
+            src="logo.jpg"
+            alt="Polytechnic Crest"
+            class="avatar-crest-img"
+            onerror="if(!this.dataset.f1){this.dataset.f1='1';this.src='1795691175230.jpg';}else if(!this.dataset.f2){this.dataset.f2='1';this.src='Assets/logo.jpg';}else{this.style.display='none';this.nextElementSibling.style.display='block';}"
+          />
+          <svg viewBox="0 0 24 24" fill="currentColor" width="32" height="32" style="display:none;">
+            <path d="M12 12c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm0 2c-3.33 0-10 1.67-10 5v2h20v-2c0-3.33-6.67-5-10-5z" />
+          </svg>
+        </div>
+
+        <div class="auth-tabs" role="tablist">
+          <button type="button" id="loginTab" class="auth-tab active" role="tab">Login</button>
+          <button type="button" id="signupTab" class="auth-tab" role="tab">Sign Up</button>
+        </div>
+
+        <h2 id="formTitle" class="auth-title">Welcome Back!</h2>
+        <p id="formDescription" class="auth-subtitle">Login to access your learning materials.</p>
+
+        <div id="message" class="message" role="alert"></div>
+
+        <!-- LOGIN FORM -->
+        <form id="loginForm" novalidate>
+          <div class="field-group">
+            <label for="loginAdmission">Admission Number</label>
+            <input
+              type="text"
+              id="loginAdmission"
+              placeholder="Enter your Admission Number"
+              inputmode="numeric"
+              autocomplete="username"
+              required
+            />
+          </div>
+
+          <div class="field-group">
+            <label for="loginPassword">Password</label>
+            <div class="password-field">
+              <input
+                type="password"
+                id="loginPassword"
+                placeholder="Enter your password"
+                autocomplete="current-password"
+                required
+              />
+              <button
+                type="button"
+                class="password-toggle"
+                data-toggle-password="loginPassword"
+                aria-label="Toggle password visibility"
+              >👁</button>
+            </div>
+          </div>
+
+          <label class="checkbox-row">
+            <input type="checkbox" id="loginAgreement" />
+            <span>I agree to the Terms and Conditions of NDCS2 Portal.</span>
+          </label>
+
+          <button type="submit" class="main-button" disabled>LOGIN</button>
+        </form>
+
+        <!-- SIGN UP FORM -->
+        <form id="signupForm" hidden novalidate>
+          <div class="field-group">
+            <label for="fullName">Full Name</label>
+            <input
+              type="text"
+              id="fullName"
+              placeholder="Enter your full name"
+              autocomplete="name"
+              required
+            />
+          </div>
+
+          <div class="field-group">
+            <label for="signupAdmission">Admission Number</label>
+            <input
+              type="text"
+              id="signupAdmission"
+              placeholder="255491 followed by 3 digits (e.g. 255491001)"
+              inputmode="numeric"
+              required
+            />
+          </div>
+
+          <div class="field-group">
+            <label for="signupPassword">Password</label>
+            <div class="password-field">
+              <input
+                type="password"
+                id="signupPassword"
+                placeholder="Create a password (min 6 characters)"
+                autocomplete="new-password"
+                required
+              />
+              <button
+                type="button"
+                class="password-toggle"
+                data-toggle-password="signupPassword"
+                aria-label="Toggle password visibility"
+              >👁</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="confirmPassword">Confirm Password</label>
+            <div class="password-field">
+              <input
+                type="password"
+                id="confirmPassword"
+                placeholder="Re-enter your password"
+                autocomplete="new-password"
+                required
+              />
+              <button
+                type="button"
+                class="password-toggle"
+                data-toggle-password="confirmPassword"
+                aria-label="Toggle password visibility"
+              >👁</button>
+            </div>
+          </div>
+
+          <label class="checkbox-row">
+            <input type="checkbox" id="signupAgreement" />
+            <span>I agree to the Terms and Conditions of NDCS2 Portal.</span>
+          </label>
+
+          <button type="submit" class="main-button" disabled>Create Account</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- WELCOME HUB PAGE                           -->
+    <!-- ========================================== -->
+    <section id="welcomePage" class="card welcome-card pro-dashboard-shell" hidden>
+      <div class="welcome-top pro-hero-strip">
+        <div class="hub-brand-row">
+          <img
+            src="logo.jpg"
+            alt="School Logo"
+            class="inline-crest-sm"
+            onerror="if(!this.dataset.f1){this.dataset.f1='1';this.src='1795691175230.jpg';}else{this.style.display='none';}"
+          />
+          <div>
+            <span class="pro-kicker">NDCS2 Portal Hub</span>
+            <h2>Welcome, <span id="welcomeName">Student</span>!</h2>
+            <p>Choose a dashboard to continue your learning or manage the portal.</p>
+          </div>
+        </div>
+        <button type="button" id="welcomeLogout" class="secondary-button">Logout</button>
+      </div>
+
+      <div class="option-grid">
+        <div class="option-card pro-feature-card">
+          <span class="pro-tag">Academic Workspace</span>
+          <h3>Student Dashboard</h3>
+          <p>Browse semesters, search courses, read or download lecture notes and PDFs, and check announcements.</p>
+          <button type="button" id="studentDashboardButton" class="main-button">
+            Open Student Dashboard
+          </button>
+        </div>
+
+        <div id="adminOption" class="option-card admin-highlight pro-feature-card" hidden>
+          <span class="pro-tag pro-tag-accent">Administration</span>
+          <h3>Admin Dashboard</h3>
+          <p>Manage semesters, courses, lecture notes/PDFs, announcements, registered users, and network level.</p>
+          <button type="button" id="adminDashboardButton" class="main-button">
+            Open Admin Dashboard
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- STUDENT DASHBOARD                          -->
+    <!-- ========================================== -->
+    <section id="studentDashboard" class="dashboard-stack pro-dashboard-shell" hidden>
+      <div class="card dashboard-banner pro-banner-card">
+        <div class="banner-with-crest">
+          <img
+            src="logo.jpg"
+            alt="School Logo"
+            class="banner-crest-img"
+            onerror="if(!this.dataset.f1){this.dataset.f1='1';this.src='1795691175230.jpg';}else{this.style.display='none';}"
+          />
+          <div>
+            <span class="pro-kicker-light">NDCS2 Academic Workspace</span>
+            <h2>Student Dashboard</h2>
+            <p>Select a semester to search and open your courses.</p>
+          </div>
+        </div>
+        <div class="action-row">
+          <button type="button" id="backToWelcome" class="secondary-button">Welcome</button>
+          <button type="button" id="studentLogout" class="secondary-button">Logout</button>
+        </div>
+      </div>
+
+      <!-- PRIORITY WARNINGS SHOWN FIRST ON STUDENT DASHBOARD -->
+      <div id="studentWarningsPanel" class="card pro-panel-card priority-warnings-box">
+        <div class="pro-section-head">
+          <span class="pro-step-pill pro-step-warn">Priority Warning</span>
+          <h3>Warnings &amp; Important Notices</h3>
+        </div>
+        <div id="studentWarnings" class="card-grid"></div>
+      </div>
+
+      <!-- STUDENT IDENTITY BAR (NAME & ADMISSION NUMBER) -->
+      <div class="card pro-panel-card">
+        <div id="studentIdentityBar" class="student-identity-box">
+          <p><strong>Full Name:</strong> <span id="studentIdentityName">Student</span></p>
+          <p><strong>Admission Number:</strong> <span id="studentIdentityAdmission">N/A</span></p>
+        </div>
+      </div>
+
+      <div class="card pro-panel-card">
+        <div class="pro-section-head">
+          <span class="pro-step-pill">Semester &amp; Courses</span>
+          <h3>Select Semester &amp; Search Courses</h3>
+        </div>
+        <select id="studentSemesterSelect">
+          <option value="">-- Select Semester --</option>
+        </select>
+        <div id="studentSemesterCourses" class="card-grid"></div>
+      </div>
+
+      <div class="card pro-panel-card">
+        <div class="pro-section-head">
+          <span class="pro-step-pill">Department Feed</span>
+          <h3>Announcements</h3>
+        </div>
+        <div id="studentAnnouncements" class="card-grid"></div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- COURSE DASHBOARD                           -->
+    <!-- ========================================== -->
+    <section id="courseDashboard" class="dashboard-stack pro-dashboard-shell" hidden>
+      <div class="card dashboard-banner pro-banner-card">
+        <div class="banner-with-crest">
+          <img
+            src="logo.jpg"
+            alt="School Logo"
+            class="banner-crest-img"
+            onerror="if(!this.dataset.f1){this.dataset.f1='1';this.src='1795691175230.jpg';}else{this.style.display='none';}"
+          />
+          <div>
+            <span class="pro-kicker-light">NDCS2 Course Study Space</span>
+            <h2 id="courseDashboardTitle">Course Title</h2>
+            <p id="courseDashboardSubtitle">Semester &amp; Description</p>
+          </div>
+        </div>
+        <div class="action-row">
+          <button type="button" id="backToStudentDashboard" class="secondary-button">Back to Courses</button>
+          <button type="button" id="courseLogout" class="secondary-button">Logout</button>
+        </div>
+      </div>
+
+      <div class="card pro-panel-card">
+        <div id="courseStudentHeader"></div>
+      </div>
+
+      <div class="card pro-panel-card">
+        <div class="pro-section-head">
+          <span class="pro-step-pill">Study Resources</span>
+          <h3>Lecture Notes &amp; PDFs</h3>
+        </div>
+        <div id="courseMaterialsContainer" class="card-grid"></div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- ADMIN DASHBOARD                            -->
+    <!-- ========================================== -->
+    <section id="adminDashboard" class="dashboard-stack pro-dashboard-shell" hidden>
+      <div class="card dashboard-banner pro-banner-card">
+        <div class="banner-with-crest">
+          <img
+            src="logo.jpg"
+            alt="School Logo"
+            class="banner-crest-img"
+            onerror="if(!this.dataset.f1){this.dataset.f1='1';this.src='1795691175230.jpg';}else{this.style.display='none';}"
+          />
+          <div>
+            <span class="pro-kicker-light">NDCS2 Control Center</span>
+            <h2>Admin Dashboard</h2>
+            <p>Manage portal content, registered users, and network service level.</p>
+          </div>
+        </div>
+        <div class="action-row">
+          <button type="button" id="adminBackToWelcome" class="secondary-button">Back to Welcome</button>
+          <button type="button" id="adminLogout" class="secondary-button">Logout</button>
+        </div>
+      </div>
+
+      <!-- MANAGE ANNOUNCEMENTS & WARNINGS (WARNING PRIORITY AT TOP) -->
+      <div id="adminAnnouncementSection" class="card admin-section pro-panel-card">
+        <div class="pro-section-head">
+          <span class="pro-step-pill pro-step-warn">Priority Broadcasts</span>
+          <h3>Publish Warning / Announcement</h3>
+        </div>
+
+        <div class="quick-warning-box">
+          <label for="quickWarningInput"><strong>Quick Warning (Tap &amp; Type Immediately):</strong></label>
+          <textarea
+            id="quickWarningInput"
+            rows="2"
+            placeholder="Tap here to type a warning for students..."
+          ></textarea>
+          <button type="button" id="publishQuickWarningBtn" class="danger-button">Publish Warning Now</button>
+        </div>
+
+        <form id="addAnnouncementForm" class="stack-form">
+          <div class="two-col">
+            <input type="text" id="announcementTitle" placeholder="Announcement / Warning Title" required />
+            <select id="announcementCategory">
+              <option value="Warning" selected>Warning</option>
+              <option value="General">General</option>
+              <option value="Academic">Academic</option>
+              <option value="Important">Important</option>
+            </select>
+          </div>
+          <textarea id="announcementContent" rows="3" placeholder="Write announcement or warning message..." required></textarea>
+          <button type="submit" class="main-button">Publish Announcement</button>
+        </form>
+        <div id="adminAnnouncementsList" class="card-grid"></div>
+      </div>
+
+      <!-- 4-STEP NETWORK SERVICE SLIDER -->
+      <div class="card admin-section pro-panel-card">
+        <div class="pro-section-head">
+          <span class="pro-step-pill">System Controls</span>
+          <h3>Network Service Slider (Admin Control)</h3>
+        </div>
+        <p id="adminNetworkStatusText">Current Level: <strong>3/3 - Normal</strong></p>
+        <p class="hint-text">
+          0 = Off (Searching then Network Issue), 1 = Slow Delay (~12s), 2 = Longer Delay (~25s), 3 = Normal
+        </p>
+        <input
+          type="range"
+          id="adminNetworkSlider"
+          min="0"
+          max="3"
+          step="1"
+          value="3"
+          class="slider-input"
+        />
+        <div class="field-group" style="margin-top: 12px;">
+          <label for="adminMaintenanceMessage">Network / Status Message</label>
+          <textarea
+            id="adminMaintenanceMessage"
+            rows="2"
+            placeholder="Network issue message..."
+          ></textarea>
+        </div>
+        <button type="button" id="saveNetworkModeBtn" class="main-button">Save Network Level</button>
+      </div>
+
+      <!-- MANAGE SEMESTERS -->
+      <div class="card admin-section pro-panel-card">
+        <div class="pro-section-head">
+          <span class="pro-step-pill">Academic Structure</span>
+          <h3>Manage Semesters</h3>
+        </div>
+        <form id="addSemesterForm" class="inline-form">
+          <input type="text" id="semesterName" placeholder="e.g. First semester / Second semester" required />
+          <button type="submit" class="main-button">Add Semester</button>
+        </form>
+        <div id="adminSemestersList" class="card-grid"></div>
+      </div>
+
+      <!-- MANAGE COURSES (FILTERED BY SEMESTER SELECTION) -->
+      <div class="card admin-section pro-panel-card">
+        <div class="pro-section-head">
+          <span class="pro-step-pill">Curriculum</span>
+          <h3>Manage Courses</h3>
+        </div>
+        <form id="addCourseForm" class="stack-form">
+          <div class="two-col">
+            <input type="text" id="courseCode" placeholder="Course Code (e.g. COM111)" required />
+            <select id="courseSemester" required>
+              <option value="">Select Semester</option>
+            </select>
+          </div>
+          <input type="text" id="courseTitle" placeholder="Course Title" required />
+          <textarea id="courseDescription" rows="2" placeholder="Course description (optional)"></textarea>
+          <button type="submit" class="main-button">Add Course</button>
+        </form>
+
+        <div class="filter-bar">
+          <label for="adminManageCourseSemesterFilter"><strong>Select Semester to View Courses:</strong></label>
+          <select id="adminManageCourseSemesterFilter">
+            <option value="">-- Select Semester --</option>
+          </select>
+        </div>
+        <div id="adminCoursesList" class="card-grid"></div>
+      </div>
+
+      <!-- MANAGE MATERIALS (SELECT SEMESTER -> SELECT COURSE -> NOTE & PDF) -->
+      <div class="card admin-section pro-panel-card">
+        <div class="pro-section-head">
+          <span class="pro-step-pill">Study Library</span>
+          <h3>Publish Lecture Note / PDF</h3>
+        </div>
+        <form id="addMaterialForm" class="stack-form">
+          <div class="two-col">
+            <input type="text" id="materialTitle" placeholder="Note or Material Title" required />
+            <select id="materialSemesterFilter">
+              <option value="">-- Select Semester First --</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="materialCourse">Select Course / Lecture</label>
+            <select id="materialCourse" required>
+              <option value="">-- Select Semester First --</option>
+            </select>
+          </div>
+          <textarea id="materialDescription" rows="4" placeholder="Write lecture note here (optional if uploading PDF)..."></textarea>
+          <div class="field-group">
+            <label for="materialFile">Attach PDF File (Optional, any size)</label>
+            <input type="file" id="materialFile" accept="application/pdf,.pdf" />
+          </div>
+          <button type="submit" class="main-button">Publish Material</button>
+        </form>
+        <div id="adminMaterialsList" class="card-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- DIALOG MODAL -->
+  <div id="dialogOverlay" class="dialog-overlay" hidden>
+    <div class="dialog-box" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+      <h3 id="dialogTitle">Confirm</h3>
+      <p id="dialogDescription"></p>
+      <form id="dialogForm">
+        <div id="dialogFields" class="dialog-fields"></div>
+        <div class="dialog-actions">
+          <button type="button" id="dialogCancel" class="secondary-button">Cancel</button>
+          <button type="submit" id="dialogConfirm" class="main-button">Confirm</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="toast" hidden>
+    <span id="toastIcon">i</span>
+    <span id="toastMessage">Notification</span>
+  </div>
+
+  <script src="script.js?v=20261201-ndcs2-pro"></script>
+</body>
+</html>
