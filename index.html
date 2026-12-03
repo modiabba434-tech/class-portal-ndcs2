@@ -474,7 +474,7 @@
         <div id="adminCoursesList" class="card-grid"></div>
       </div>
 
-      <!-- MANAGE MATERIALS (SELECT SEMESTER -> SELECT COURSE -> NOTE & PDF) -->
+      <!-- MANAGE MATERIALS (SELECT SEMESTER -> SELECT COURSE -> VIEW COURSE -> NOTE & PDF) -->
       <div class="card admin-section pro-panel-card">
         <div class="pro-section-head">
           <span class="pro-step-pill">Study Library</span>
@@ -493,14 +493,27 @@
               <option value="">-- Select Semester First --</option>
             </select>
           </div>
-          <textarea id="materialDescription" rows="4" placeholder="Write lecture note here (optional if uploading PDF)..."></textarea>
-          <div class="field-group">
-            <label for="materialFile">Attach PDF File (Optional, any size)</label>
-            <input type="file" id="materialFile" accept="application/pdf,.pdf" />
+          <div id="viewCourseActionRow" class="action-row" hidden>
+            <button type="button" id="viewSelectedCourseBtn" class="main-button">View Course</button>
           </div>
-          <button type="submit" class="main-button">Publish Material</button>
+          <div id="courseLectureWorkspace" class="lecture-workspace-box" hidden>
+            <div class="lecture-workspace-head">
+              <div>
+                <span class="pro-step-pill">Active Course Lecture</span>
+                <h4 id="activeLectureCourseTitle">Course Lecture</h4>
+              </div>
+              <button type="button" id="backFromCourseLectureBtn" class="secondary-button">&larr; Back to Courses</button>
+            </div>
+            <textarea id="materialDescription" rows="4" placeholder="Write lecture note here (optional if uploading PDF)..."></textarea>
+            <div class="field-group">
+              <label for="materialFile">Attach PDF File (Optional, any size)</label>
+              <input type="file" id="materialFile" accept="application/pdf,.pdf" />
+            </div>
+            <button type="submit" class="main-button">Publish Material</button>
+            <div id="courseScopedNotesList" class="card-grid"></div>
+          </div>
         </form>
-        <div id="adminMaterialsList" class="card-grid"></div>
+        <div id="adminMaterialsList" class="card-grid" hidden></div>
       </div>
     </section>
   </main>

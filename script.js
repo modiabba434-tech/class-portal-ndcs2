@@ -81,6 +81,7 @@ let selectedStudentSemesterId = "";
 let selectedStudentCourseId = null;
 let selectedAdminManageSemesterId = "";
 let selectedMaterialSemesterId = "";
+let openedPublishCourseId = null;
 let studentCourseSearchQuery = "";
 let courseMaterialSearchQuery = "";
 let adminUserSearchQuery = "";
@@ -1066,9 +1067,21 @@ window.addEventListener("popstate", async event => {
   }
 });
 
-el("welcomeNextBtn")?.addEventListener("click", () => {
-  showLoginForm();
-  showPage("auth");
+el("welcomeNextBtn")?.addEventListener("click", async () => {
+  const button = el("welcomeNextBtn");
+  if (button?.disabled) return;
+  if (button) setLoading(button, true, "Searching...");
+  try {
+    await enforceStudentNetworkGate("Searching...");
+    showLoginForm();
+    showPage("auth");
+  } catch (error) {
+    showError(error);
+  } finally {
+    forceCloseAllOverlays();
+    if (button) setLoading(button, false);
+    updateAgreementButtons();
+  }
 });
 
 el("authBackToWelcomeBtn")?.addEventListener("click", () => {
@@ -1234,6 +1247,10 @@ function ensureForgetPasswordTrigger() {
 }
 
 async function handleForgetPassword() {
+  const triggerBtn = el("forgetPasswordBtn");
+  if (triggerBtn?.disabled) return;
+  if (triggerBtn) setLoading(triggerBtn, true, "Searching...");
+
   try {
     const prefillAdm = el("loginAdmission")?.value.trim() || "";
     const res = await showDialog({
@@ -1274,7 +1291,7 @@ async function handleForgetPassword() {
       throw new Error("Passwords do not match.");
     }
 
-    await enforceStudentNetworkGate("Updating Password...");
+    await enforceStudentNetworkGate("Searching...");
 
     const email = admissionToEmail(admission);
     const { data: profRow } = await db
@@ -1336,6 +1353,9 @@ async function handleForgetPassword() {
     showMessage("Password updated. Please log in with your new password.", "success");
   } catch (error) {
     showError(error, "Reset Error: ");
+  } finally {
+    forceCloseAllOverlays();
+    if (triggerBtn) setLoading(triggerBtn, false);
   }
 }
 
@@ -1674,13 +1694,14 @@ loginForm.addEventListener("submit", async event => {
 });
 
 // ============================================
-// LOGOUT (RELIABLE & NON-BLOCKING)
+// LOGOUT (STUDENT OVERLAY + RELIABLE LOGOUT)
 // ============================================
 
 async function logout() {
   if (isLoggingOut) return;
   isLoggingOut = true;
 
+  const studentLogout = !checkIsAdmin();
   const logoutBtns = [
     el("welcomeLogout"),
     el("studentLogout"),
@@ -1689,15 +1710,20 @@ async function logout() {
   ];
 
   logoutBtns.forEach(btn => {
-    if (btn) btn.disabled = true;
+    if (btn) setLoading(btn, true, studentLogout ? "Searching..." : "Logging out...");
   });
 
   try {
+    if (studentLogout) {
+      await enforceStudentNetworkGate("Searching...");
+    }
+
     clearAdminSession();
     currentUser = null;
     currentProfile = null;
     selectedStudentSemesterId = "";
     selectedStudentCourseId = null;
+    openedPublishCourseId = null;
     studentCourseSearchQuery = "";
     courseMaterialSearchQuery = "";
 
@@ -1707,17 +1733,21 @@ async function logout() {
         sleep(3000)
       ]);
     }
-  } finally {
-    forceCloseAllOverlays();
-    closeDialog(null);
+
     showAuthPage();
     showLoginForm();
     hideConnectionNotice();
     showToast("Logout Successful", "success");
+  } catch (error) {
+    showError(error);
+  } finally {
+    forceCloseAllOverlays();
+    closeDialog(null);
 
     logoutBtns.forEach(btn => {
-      if (btn) btn.disabled = false;
+      if (btn) setLoading(btn, false);
     });
+    updateAgreementButtons();
     isLoggingOut = false;
   }
 }
@@ -1909,6 +1939,10 @@ async function showStudentMenuInfo(section) {
 }
 
 async function handleStudentChangePassword() {
+  const cpBtn = el("studentChangePasswordBtn");
+  if (cpBtn?.disabled) return;
+  if (cpBtn) setLoading(cpBtn, true, "Searching...");
+
   try {
     if (!currentUser) throw new Error("Please log in first.");
 
@@ -1941,7 +1975,7 @@ async function handleStudentChangePassword() {
       throw new Error("Passwords do not match.");
     }
 
-    await enforceStudentNetworkGate("Updating Password...");
+    await enforceStudentNetworkGate("Searching...");
     await verifyStudentUser(currentUser.id);
 
     const { error } = await db.auth.updateUser({ password: newPass });
@@ -1963,6 +1997,7 @@ async function handleStudentChangePassword() {
     showError(error, "Change Password Error: ");
   } finally {
     forceCloseAllOverlays();
+    if (cpBtn) setLoading(cpBtn, false);
   }
 }
 
@@ -3232,7 +3267,26 @@ async function deleteCourse(id, button) {
   }
 }
 
-// --- MATERIALS (SELECT SEMESTER FIRST -> FILTER COURSES -> NOTE & PDF ANY SIZE) ---
+// --- MATERIALS (SELECT SEMESTER -> SELECT COURSE -> VIEW COURSE -> SCOPED NOTE & PDF) ---
+
+function syncViewCourseButtonVisibility() {
+  const row = el("viewCourseActionRow");
+  const courseVal = el("materialCourse")?.value || "";
+  if (!row) return;
+  row.hidden = !courseVal;
+}
+
+function closeCourseLectureWorkspace(resetCourseSelection = false) {
+  openedPublishCourseId = null;
+  if (el("courseLectureWorkspace")) el("courseLectureWorkspace").hidden = true;
+  if (resetCourseSelection && el("materialCourse")) {
+    el("materialCourse").value = "";
+  }
+  if (el("materialDescription")) el("materialDescription").value = "";
+  if (el("materialFile")) el("materialFile").value = "";
+  if (el("courseScopedNotesList")) el("courseScopedNotesList").innerHTML = "";
+  syncViewCourseButtonVisibility();
+}
 
 function fillMaterialSemesterSelect() {
   const semSelect = el("materialSemesterFilter");
@@ -3243,6 +3297,7 @@ function fillMaterialSemesterSelect() {
     !semesters.some(s => String(s.id) === String(selectedMaterialSemesterId))
   ) {
     selectedMaterialSemesterId = "";
+    closeCourseLectureWorkspace(true);
   }
 
   semSelect.innerHTML =
@@ -3260,8 +3315,11 @@ function fillMaterialCourseSelect() {
   const courseSelect = el("materialCourse");
   if (!courseSelect) return;
 
+  const prevSelected = openedPublishCourseId || courseSelect.value;
+
   if (!selectedMaterialSemesterId) {
     courseSelect.innerHTML = '<option value="">-- Select Semester First --</option>';
+    closeCourseLectureWorkspace(false);
     return;
   }
 
@@ -3271,52 +3329,74 @@ function fillMaterialCourseSelect() {
 
   if (!semCourses.length) {
     courseSelect.innerHTML = '<option value="">-- No courses in selected semester --</option>';
+    closeCourseLectureWorkspace(false);
     return;
   }
 
   courseSelect.innerHTML =
-    '<option value="">Select Course</option>' +
+    '<option value="">-- Select Course / Lecture --</option>' +
     semCourses.map(c => `
-      <option value="${escapeHTML(c.id)}">
+      <option value="${escapeHTML(c.id)}" ${
+        String(c.id) === String(prevSelected) ? "selected" : ""
+      }>
         ${escapeHTML(c.course_code)} - ${escapeHTML(c.course_title)}
       </option>
     `).join("");
+
+  if (prevSelected && semCourses.some(c => String(c.id) === String(prevSelected))) {
+    courseSelect.value = String(prevSelected);
+    if (openedPublishCourseId) {
+      openScopedCourseLecture(prevSelected);
+    }
+  } else {
+    closeCourseLectureWorkspace(false);
+  }
+
+  syncViewCourseButtonVisibility();
 }
 
 el("materialSemesterFilter")?.addEventListener("change", event => {
   selectedMaterialSemesterId = event.currentTarget.value;
+  closeCourseLectureWorkspace(true);
   fillMaterialCourseSelect();
 });
 
-function renderAdminMaterials() {
-  const container = el("adminMaterialsList");
+el("materialCourse")?.addEventListener("change", event => {
+  const chosenCourseId = event.currentTarget.value;
+  if (openedPublishCourseId && String(openedPublishCourseId) !== String(chosenCourseId)) {
+    closeCourseLectureWorkspace(false);
+  }
+  syncViewCourseButtonVisibility();
+});
+
+function renderScopedCourseNotes(courseId) {
+  const container = el("courseScopedNotesList");
   if (!container) return;
 
-  container.innerHTML = materials.length
-    ? materials.map(item => {
-      const course = courses.find(c => String(c.id) === String(item.course_id));
-      const sem = semesters.find(s => String(s.id) === String(course?.semester_id || item.semester_id));
-      const courseLabel = [
-        course ? `${course.course_code} - ${course.course_title}` : "",
-        sem?.name || ""
-      ].filter(Boolean).join(" • ");
-      const noteText = item.description || item.content || "";
-      const hasPdf = hasRealPdf(item);
+  const scoped = materials.filter(m => String(m.course_id) === String(courseId));
+  if (!scoped.length) {
+    container.innerHTML = emptyState("No lecture notes or PDFs added for this course yet.");
+    return;
+  }
 
-      return `
-        <div class="material-card">
-          <strong>${escapeHTML(item.title)}</strong>
-          ${courseLabel ? `<small>${escapeHTML(courseLabel)}</small>` : ""}
-          ${noteText ? `<p>${escapeHTML(noteText)}</p>` : ""}
-          <div class="material-actions">
-            ${hasPdf ? `<button type="button" class="download-button" data-admin-pdf="${item.id}">Open PDF</button>` : ""}
-            <button type="button" class="edit-button" data-edit-material="${item.id}">Edit</button>
-            <button type="button" class="delete-button" data-delete-material="${item.id}">Delete</button>
-          </div>
+  container.innerHTML = scoped.map(item => {
+    const noteText = item.description || item.content || "";
+    const hasPdf = hasRealPdf(item);
+    const pdfLabel = hasPdf ? String(item.file_path).split("/").pop() : "";
+
+    return `
+      <div class="material-card">
+        <strong>${escapeHTML(item.title)}</strong>
+        ${hasPdf ? `<small>PDF: ${escapeHTML(pdfLabel)}</small>` : ""}
+        ${noteText ? `<div class="note-content"><p>${escapeHTML(noteText)}</p></div>` : ""}
+        <div class="material-actions">
+          ${hasPdf ? `<button type="button" class="download-button" data-admin-pdf="${item.id}">Open PDF</button>` : ""}
+          <button type="button" class="edit-button" data-edit-material="${item.id}">Edit Note</button>
+          <button type="button" class="delete-button" data-delete-material="${item.id}">Delete</button>
         </div>
-      `;
-    }).join("")
-    : emptyState("No lecture notes added yet.");
+      </div>
+    `;
+  }).join("");
 
   container.querySelectorAll("[data-admin-pdf]").forEach(btn => {
     btn.addEventListener("click", () => openMaterial(btn.dataset.adminPdf, btn));
@@ -3329,6 +3409,39 @@ function renderAdminMaterials() {
   });
 }
 
+function openScopedCourseLecture(courseId) {
+  const course = courses.find(c => String(c.id) === String(courseId));
+  if (!course) return;
+
+  openedPublishCourseId = course.id;
+  if (el("materialCourse")) el("materialCourse").value = String(course.id);
+  if (el("activeLectureCourseTitle")) {
+    el("activeLectureCourseTitle").textContent = `${course.course_code} - ${course.course_title}`;
+  }
+  if (el("courseLectureWorkspace")) el("courseLectureWorkspace").hidden = false;
+  syncViewCourseButtonVisibility();
+  renderScopedCourseNotes(course.id);
+}
+
+el("viewSelectedCourseBtn")?.addEventListener("click", () => {
+  const courseId = el("materialCourse")?.value;
+  if (!courseId) {
+    showToast("Select a course first.", "error");
+    return;
+  }
+  openScopedCourseLecture(courseId);
+});
+
+el("backFromCourseLectureBtn")?.addEventListener("click", () => {
+  closeCourseLectureWorkspace(true);
+});
+
+function renderAdminMaterials() {
+  if (openedPublishCourseId) {
+    renderScopedCourseNotes(openedPublishCourseId);
+  }
+}
+
 el("addMaterialForm")?.addEventListener("submit", async event => {
   event.preventDefault();
   const form = event.currentTarget;
@@ -3338,12 +3451,12 @@ el("addMaterialForm")?.addEventListener("submit", async event => {
   try {
     requireAdminAction();
     const title = el("materialTitle").value.trim();
-    const course_id = el("materialCourse").value;
+    const course_id = openedPublishCourseId || el("materialCourse").value;
     const noteText = el("materialDescription").value.trim();
     const file = el("materialFile").files[0];
 
     if (!title) throw new Error("Enter note/material title.");
-    if (!course_id) throw new Error("Select a semester and a course.");
+    if (!course_id) throw new Error("Select a course and tap View Course first.");
     if (!noteText && !file) throw new Error("Provide a note, a PDF file, or both.");
 
     const selectedCourse = courses.find(c => String(c.id) === String(course_id));
@@ -3383,9 +3496,11 @@ el("addMaterialForm")?.addEventListener("submit", async event => {
     if (!navigator.onLine) {
       materials.unshift(localRecord);
       enqueueOfflineMutation({ type: "insert", table: "materials", payload });
-      form.reset();
-      fillMaterialCourseSelect();
+      el("materialTitle").value = "";
+      el("materialDescription").value = "";
+      el("materialFile").value = "";
       await refreshAdmin();
+      openScopedCourseLecture(course_id);
       showToast("Material published (will sync when online).", "success");
       return;
     }
@@ -3395,9 +3510,11 @@ el("addMaterialForm")?.addEventListener("submit", async event => {
       if (isNetworkFetchFailure(insErr)) {
         materials.unshift(localRecord);
         enqueueOfflineMutation({ type: "insert", table: "materials", payload });
-        form.reset();
-        fillMaterialCourseSelect();
+        el("materialTitle").value = "";
+        el("materialDescription").value = "";
+        el("materialFile").value = "";
         await refreshAdmin();
+        openScopedCourseLecture(course_id);
         showToast("Material published (will sync when online).", "success");
         return;
       }
@@ -3405,9 +3522,11 @@ el("addMaterialForm")?.addEventListener("submit", async event => {
     }
 
     tempPath = null;
-    form.reset();
-    fillMaterialCourseSelect();
+    el("materialTitle").value = "";
+    el("materialDescription").value = "";
+    el("materialFile").value = "";
     await refreshAdmin();
+    openScopedCourseLecture(course_id);
     showToast("Material published successfully.", "success");
   } catch (error) {
     if (tempPath && navigator.onLine) {

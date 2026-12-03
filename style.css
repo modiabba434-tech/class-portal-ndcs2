@@ -762,6 +762,32 @@ textarea:focus {
   gap: 8px;
 }
 
+.lecture-workspace-box {
+  background: var(--bg-soft);
+  border: 1px solid var(--green-border);
+  border-left: 4px solid var(--green-primary);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.lecture-workspace-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.lecture-workspace-head h4 {
+  font-size: 16px;
+  color: var(--green-deep);
+  margin-top: 4px;
+}
+
 .priority-warnings-box {
   background: #fffafa;
   border-color: var(--danger-border);
@@ -1038,4 +1064,3 @@ a[href*="netlify.com"][style*="z-index"] {
   opacity: 0 !important;
   pointer-events: none !important;
 }
-
